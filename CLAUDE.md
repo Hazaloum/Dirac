@@ -117,6 +117,7 @@ DataFrames live in `_state` for the lifetime of the process. **Never re-read ref
 | GET | `/api/analysis/history/{run_id}` | Get full run (result + report) |
 | DELETE | `/api/analysis/history/{run_id}` | Delete run |
 | POST | `/api/analysis/forecast` | Y1–Y3 forecast for a molecule list |
+| GET | `/api/fx` | Live AED → USD / EUR rates (`fx.py`, open.er-api.com, cached 1 h; USD from the AED peg if the source is down) |
 | GET | `/api/analysis/manufacturers/{molecule}` | IQVIA manufacturer breakdown (pie chart) |
 | GET | `/api/portfolio` | Get My Portfolio |
 | POST | `/api/portfolio/upload` | Upload catalogue → save as My Portfolio |
@@ -214,9 +215,9 @@ Growth rate is user-selected via slider (5–30%, default 15%) on the `/forecast
 
 **Forecast (`/forecast`)**
 - Reads `ForecastSession` from localStorage on mount
-- Auto-triggers forecast on load; growth rate slider (5–30%) + Regenerate button
-- Expandable per-molecule rows showing pack-level table: Manufacturer, Pack, Retail (AED), CIF (AED), Share, Y1/Y2/Y3 Units, Y1/Y2/Y3 Rev
-- **Export XLSX** — two sheets: "Forecast" (pack detail with top product/manufacturer/market totals) and "Summary" (one row per molecule). All numeric columns use Excel number formats (`#,##0`, `#,##0.00`, `0.0"%"`).
+- Auto-triggers forecast on load; growth rate slider (5–30%) + **currency** (AED / USD / EUR, live rates from `GET /api/fx`, shown as "1 AED = x" with the rate date; the backend always computes in AED and the page converts) + Regenerate button
+- Expandable per-molecule rows showing pack-level table: Manufacturer, Pack, Retail, CIF, Share of packs, Market total units (the molecule's whole-market units M that Y1 is derived from: Y1 = M × share of packs × penetration), Y1/Y2/Y3 Units, Y1/Y2/Y3 Rev
+- **Export XLSX** — two sheets: "Forecast" (pack detail with top product/manufacturer/market totals) and "Summary" (one row per molecule; in USD/EUR it adds the rate and its date). Money columns are in the chosen currency and named with it. All numeric columns use Excel number formats (`#,##0`, `#,##0.00`, `0.0"%"`), applied by column name (`src/lib/forecastExport.ts`). The Deal Tracker's inline forecast shares the table columns and the export (always AED).
 
 **Outreach (`/outreach`)**
 - Input: country name + model selector

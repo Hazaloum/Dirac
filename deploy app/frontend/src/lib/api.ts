@@ -134,6 +134,8 @@ export const api = {
       body: JSON.stringify({ molecules, growth_rate: growthRate }),
     }),
 
+  getFx: () => req<FxRates>("/api/fx"),
+
   // Outreach
   getOutreachRuns: () => req<{ runs: OutreachRun[] }>("/api/outreach/runs"),
 
@@ -826,6 +828,18 @@ export interface MoleculeForecast {
     total_y3_revenue: number;
   };
   packs: ForecastPackData[];
+}
+
+export type Currency = "AED" | "USD" | "EUR";
+
+/** GET /api/fx — 1 AED in each currency (EUR is missing when the live source is down). */
+export interface FxRates {
+  rates: Partial<Record<Currency, number>>;
+  updated: string | null;
+  live: boolean;
+  source: string;
+  stale?: string;
+  error?: string;
 }
 
 export interface ForecastResult {
