@@ -84,7 +84,7 @@ export function InlineForecast({ molecule, onAttach }: {
             <table className="w-full text-[11px]">
               <thead className="bg-surface-50">
                 <tr>
-                  {["Manufacturer", "Pack", "Retail", "CIF", "Share", "Y1 units", "Y2 units", "Y3 units", "Y1 rev", "Y2 rev", "Y3 rev"].map((h) => (
+                  {["Manufacturer", "Pack", "Retail", "CIF", "Share of packs", "Market total units", "Y1 units", "Y2 units", "Y3 units", "Y1 rev", "Y2 rev", "Y3 rev"].map((h) => (
                     <th key={h} className="whitespace-nowrap px-2 py-1.5 text-left font-semibold uppercase tracking-wider text-surface-500">{h}</th>
                   ))}
                 </tr>
@@ -97,6 +97,7 @@ export function InlineForecast({ molecule, onAttach }: {
                     <td className="px-2 py-1.5 text-right">{p.retail_price.toFixed(2)}</td>
                     <td className="px-2 py-1.5 text-right">{p.cif_price.toFixed(2)}</td>
                     <td className="px-2 py-1.5 text-right">{(p.pack_share * 100).toFixed(1)}%</td>
+                    <td className="px-2 py-1.5 text-right">{fmtUnits(forecast.total_market_units)}</td>
                     <td className="px-2 py-1.5 text-right">{fmtUnits(p.y1_units)}</td>
                     <td className="px-2 py-1.5 text-right">{fmtUnits(p.y2_units)}</td>
                     <td className="px-2 py-1.5 text-right">{fmtUnits(p.y3_units)}</td>

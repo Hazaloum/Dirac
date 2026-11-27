@@ -8,7 +8,9 @@ import {
 } from "lucide-react";
 import { api, type MoleculeCard, type MoleculeForecast, type ForecastResult } from "@/lib/api";
 import { FORECAST_SESSION_KEY, type ForecastSession } from "@/lib/forecastSession";
-import { exportXlsx, fmtAed, fmtUnits } from "@/lib/forecastExport";
+import { exportXlsx, fmtUnits } from "@/lib/forecastExport";
+import { CURRENCIES, fmtMoney, fmtPrice, useFxRates, type Currency, type Fx } from "@/lib/currency";
+import { ddmmyy } from "@/lib/dates";
 
 const YEAR_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const sum = (xs: number[]) => xs.reduce((s, v) => s + v, 0);
@@ -24,6 +26,12 @@ export default function ForecastPage() {
   const [loading,      setLoading]      = useState(false);
   const [error,        setError]        = useState("");
   const [expanded,     setExpanded]     = useState<Set<string>>(new Set());
+  const [currency,     setCurrency]     = useState<Currency>("AED");
+  const { fx: fxRates, error: fxError } = useFxRates();
+  // Backend amounts are AED; a currency without a rate yet shows as AED
+  const fx: Fx = currency !== "AED" && fxRates?.rates[currency]
+    ? { currency, rate: fxRates.rates[currency]! }
+    : { currency: "AED", rate: 1 };
 
   // Load session from localStorage
   useEffect(() => {
@@ -112,7 +120,7 @@ export default function ForecastPage() {
 
         {forecastData && (
           <button
-            onClick={() => exportXlsx(forecastData.forecasts, forecastData.growth_rate)}
+            onClick={() => exportXlsx(forecastData.forecasts, forecastData.growth_rate, fx, fxRates?.updated)}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-600 transition-colors"
           >
             <Download className="w-4 h-4" /> Export XLSX
@@ -128,7 +136,7 @@ export default function ForecastPage() {
         </div>
         <div className="bg-white rounded-xl border border-surface-200 px-4 py-3">
           <p className="text-[10px] text-surface-500 uppercase tracking-wider">Total Market Value</p>
-          <p className="text-lg font-bold text-pharma-900">{fmtAed(totalMarketValue)}</p>
+          <p className="text-lg font-bold text-pharma-900">{fmtMoney(totalMarketValue, fx)}</p>
         </div>
         <div className="bg-white rounded-xl border border-surface-200 px-4 py-3">
           <p className="text-[10px] text-surface-500 uppercase tracking-wider">Growth Rate</p>
@@ -136,7 +144,7 @@ export default function ForecastPage() {
         </div>
         <div className="bg-white rounded-xl border border-surface-200 px-4 py-3">
           <p className="text-[10px] text-surface-500 uppercase tracking-wider">Total {shownYears}Y Revenue</p>
-          <p className="text-lg font-bold text-emerald-700">{totalNY != null ? fmtAed(totalNY) : "—"}</p>
+          <p className="text-lg font-bold text-emerald-700">{totalNY != null ? fmtMoney(totalNY, fx) : "—"}</p>
         </div>
       </div>
 
@@ -156,7 +164,7 @@ export default function ForecastPage() {
                 <span className="px-2.5 py-1 text-xs font-semibold bg-pharma-50 text-pharma-900 border border-pharma-200 rounded-xl">{atcCode}</span>
                 <span className="text-sm font-medium text-surface-800 flex-1">{atcName}</span>
                 {groupValue > 0 && (
-                  <span className="text-xs font-semibold text-pharma-900">{fmtAed(groupValue)}</span>
+                  <span className="text-xs font-semibold text-pharma-900">{fmtMoney(groupValue, fx)}</span>
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -165,7 +173,7 @@ export default function ForecastPage() {
                     <FlaskConical className="w-3.5 h-3.5 text-pharma-900" />
                     <span className="text-xs font-medium text-pharma-900">{m.molecule}</span>
                     {m.market_value_aed != null && m.market_value_aed > 0 && (
-                      <span className="text-[10px] text-pharma-700/60">· {fmtAed(m.market_value_aed)}</span>
+                      <span className="text-[10px] text-pharma-700/60">· {fmtMoney(m.market_value_aed, fx)}</span>
                     )}
                     {m.value_cagr_pct != null && (
                       <span className={`text-[10px] font-semibold ${m.value_cagr_pct >= 0 ? "text-emerald-700" : "text-rose-600"}`}>
@@ -245,6 +253,29 @@ export default function ForecastPage() {
             {[5, 10, 15, 20, 25, 30].map(v => <span key={v}>{v}%</span>)}
           </div>
         </div>
+        <div className="shrink-0">
+          <p className="block text-xs font-medium text-surface-600 mb-2">Currency</p>
+          <div role="radiogroup" aria-label="Currency" className="flex rounded-xl border border-surface-300 overflow-hidden">
+            {CURRENCIES.map(c => {
+              const available = c === "AED" || !!fxRates?.rates[c];
+              return (
+                <button key={c} role="radio" aria-checked={currency === c}
+                  onClick={() => setCurrency(c)} disabled={!available}
+                  title={available ? undefined : fxError || (fxRates ? "No live rate right now" : "Loading rates…")}
+                  className={`px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-40 ${
+                    fx.currency === c ? "bg-pharma-900 text-white" : "bg-white text-surface-600 hover:bg-surface-100"
+                  } ${c !== CURRENCIES[0] ? "border-l border-surface-200" : ""}`}>
+                  {c}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[10px] text-surface-400 mt-1">
+            {fx.currency === "AED"
+              ? (fxRates?.updated ? `Live rates of ${ddmmyy(fxRates.updated)}` : fxError ? "Live rates unavailable" : "\u00a0")
+              : `1 AED = ${fx.rate.toFixed(4)} ${fx.currency}${fxRates?.updated ? ` · ${ddmmyy(fxRates.updated)}` : " · AED peg"}${fxRates?.stale ? " (last known)" : ""}`}
+          </p>
+        </div>
         <button
           onClick={handleRegenerate}
           disabled={loading}
@@ -286,7 +317,7 @@ export default function ForecastPage() {
               return (
                 <div key={i} className="bg-white rounded-xl border border-surface-200 p-4 text-center">
                   <p className="text-[10px] text-surface-500 uppercase tracking-wider mb-2">Year {i + 1}</p>
-                  <p className="text-xl font-bold text-pharma-900">{fmtAed(totalRev)}</p>
+                  <p className="text-xl font-bold text-pharma-900">{fmtMoney(totalRev, fx)}</p>
                   <p className="text-xs text-surface-400 mt-0.5">{fmtUnits(totalUnits)} units</p>
                 </div>
               );
@@ -326,12 +357,12 @@ export default function ForecastPage() {
                       {rowYears.map(i => (
                         <div key={i} className="text-right hidden sm:block">
                           <p className="text-[10px] text-surface-500">Y{i + 1}</p>
-                          <p className="text-sm font-bold text-surface-800">{fmtAed(fc.summary.revenue[i] ?? 0)}</p>
+                          <p className="text-sm font-bold text-surface-800">{fmtMoney(fc.summary.revenue[i] ?? 0, fx)}</p>
                         </div>
                       ))}
                       <div className="text-right">
                         <p className="text-[10px] text-surface-500">{shownYears}Y Total</p>
-                        <p className="text-sm font-bold text-emerald-700">{fmtAed(molTotal)}</p>
+                        <p className="text-sm font-bold text-emerald-700">{fmtMoney(molTotal, fx)}</p>
                       </div>
                       {isExpanded
                         ? <ChevronUp className="w-4 h-4 text-surface-400" />
@@ -347,7 +378,7 @@ export default function ForecastPage() {
                         <thead className="bg-surface-50">
                           <tr>
                             {[
-                              "Manufacturer", "Pack", "Retail (AED)", "CIF (AED)", "Share",
+                              "Manufacturer", "Pack", `Retail (${fx.currency})`, `CIF (${fx.currency})`, "Share of packs", "Market total units",
                               ...yearIdx.map(i => `Y${i + 1} Units`),
                               ...yearIdx.map(i => `Y${i + 1} Rev`),
                             ].map(h => (
@@ -360,14 +391,15 @@ export default function ForecastPage() {
                             <tr key={i} className="hover:bg-surface-50 transition-colors">
                               <td className="px-3 py-2 text-surface-700 font-medium whitespace-nowrap">{p.manufacturer}</td>
                               <td className="px-3 py-2 text-surface-600 whitespace-nowrap">{p.pack}</td>
-                              <td className="px-3 py-2 text-surface-700 text-right">{p.retail_price.toFixed(2)}</td>
-                              <td className="px-3 py-2 text-surface-700 text-right">{p.cif_price.toFixed(2)}</td>
+                              <td className="px-3 py-2 text-surface-700 text-right">{fmtPrice(p.retail_price, fx)}</td>
+                              <td className="px-3 py-2 text-surface-700 text-right">{fmtPrice(p.cif_price, fx)}</td>
                               <td className="px-3 py-2 text-surface-600 text-right">{(p.pack_share * 100).toFixed(1)}%</td>
+                              <td className="px-3 py-2 text-surface-600 text-right whitespace-nowrap">{fmtUnits(fc.total_market_units)}</td>
                               {p.units.map((u, j) => (
                                 <td key={`u${j}`} className="px-3 py-2 text-surface-700 text-right whitespace-nowrap">{fmtUnits(u)}</td>
                               ))}
                               {p.revenue.map((r, j) => (
-                                <td key={`r${j}`} className="px-3 py-2 text-emerald-700 font-semibold text-right whitespace-nowrap">{fmtAed(r)}</td>
+                                <td key={`r${j}`} className="px-3 py-2 text-emerald-700 font-semibold text-right whitespace-nowrap">{fmtMoney(r, fx)}</td>
                               ))}
                             </tr>
                           ))}
@@ -394,7 +426,7 @@ export default function ForecastPage() {
           {/* Bottom export button */}
           <div className="flex justify-end">
             <button
-              onClick={() => exportXlsx(forecastData.forecasts, forecastData.growth_rate)}
+              onClick={() => exportXlsx(forecastData.forecasts, forecastData.growth_rate, fx, fxRates?.updated)}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-600 transition-colors"
             >
               <Download className="w-4 h-4" /> Export XLSX

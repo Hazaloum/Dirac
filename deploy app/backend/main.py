@@ -458,6 +458,13 @@ def forecast_molecules(body: ForecastRequest):
     return {"forecasts": results, "errors": errors, "growth_rate": body.growth_rate, "years": body.years}
 
 
+@app.get("/api/fx")
+def fx_rates():
+    """Live AED → USD / EUR rates for the forecast's currency picker."""
+    import fx
+    return fx.rates()
+
+
 # ─── Yearly slice cube (molecule dashboard) ───────────────────────────────────
 @app.get("/api/analysis/trend/{molecule}")
 def get_trend(molecule: str, nfc3: str | None = None, strength: str | None = None):

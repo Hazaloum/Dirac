@@ -118,6 +118,7 @@ DataFrames live in `_state` for the lifetime of the process. **Never re-read ref
 | GET | `/api/analysis/history/{run_id}` | Get full run (result + report) |
 | DELETE | `/api/analysis/history/{run_id}` | Delete run |
 | POST | `/api/analysis/forecast` | Y1–YN forecast for a molecule list (`years` 1–10, default 3) |
+| GET | `/api/fx` | Live AED → USD / EUR rates (`fx.py`, open.er-api.com, cached 1 h; USD from the AED peg if the source is down) |
 | GET | `/api/analysis/manufacturers/{molecule}` | IQVIA manufacturer breakdown (pie chart) |
 | GET | `/api/analysis/uae-registrations/{molecule}?source=mohap\|upp` | The companies behind the molecule drawer's MOHAP / UPP counts, each with its products |
 | GET | `/api/portfolio` | Get My Portfolio |
@@ -222,6 +223,7 @@ Growth rate is user-selected via slider (5–30%, default 15%) on the `/forecast
 - Auto-triggers forecast on load; **forecast years** picker (1–10, default 3; `years` on `POST /api/analysis/forecast`) + growth rate slider (5–30%) + Generate Forecast button (both apply on Generate)
 - One summary card per year; expandable per-molecule rows (Y1…YN revenue, or Y1 / YN / total past 5 years) showing pack-level table: Manufacturer, Pack, Retail (AED), CIF (AED), Share, Y1…YN Units, Y1…YN Rev. The API returns `units` / `revenue` lists (one per year) on each pack and summary, alongside the `y1_units` … keys.
 - **Export XLSX** — two sheets: "Forecast" (pack detail with top product/manufacturer/market totals) and "Summary" (one row per molecule, with an NY total). All numeric columns use Excel number formats (`#,##0`, `#,##0.00`, `0.0"%"`).
+| GET | `/api/fx` | Live AED → USD / EUR rates (`fx.py`, open.er-api.com, cached 1 h; USD from the AED peg if the source is down) |
 
 **Outreach (`/outreach`)**
 - Input: country name + model selector
@@ -390,7 +392,7 @@ Refresh: `scripts/convert_iqvia_export.py` (IQVIA xlsx), `scripts/upload_referen
 
 3. **IQVIA end_year = `years[-2]`** — most recent year is partial data. Do not change to `years[-1]`. The converter deliberately keeps one trailing partial year so this convention holds.
 
-4. **Combination molecule division** — all value/unit aggregations divided by `num_molecules` to correct IQVIA double-counting. Never remove.
+4. **Combination molecule division** — all value/unit aggregations divided by `num_molecules` to correct IQVIA double-counting. Never remove. IQVIA repeats a combination pack once per ingredient with full sales on each row. `Molecule Combination` is therefore built **per pack** (Product × Pack × Manufacturer × Market, `loader.py`), never per brand name: one brand can cover different products (CEFUZIME tablets = cefuroxime axetil, its vial = cefuroxime), and labelling per brand made fake combinations that halved their sales and hid them from the real molecule.
 
 5. **Hard disqualifiers in scoring prompt** — `num_competitors > 10` → max score 5; `market_value < 5M AED AND value_cagr < 10%` → max score 4. Deliberate COMIX policy.
 
