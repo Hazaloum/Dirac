@@ -36,7 +36,7 @@ export function InlineForecast({ molecule, onAttach }: {
     if (!forecast || !onAttach) return;
     setAttaching(true); setError("");
     try {
-      await onAttach(await forecastXlsxFile([forecast], growth));
+      await onAttach(await forecastXlsxFile([forecast]));
       setAttached(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't attach the forecast");
@@ -112,7 +112,7 @@ export function InlineForecast({ molecule, onAttach }: {
           <p className="text-[11px] text-surface-500">Retail and CIF in AED. CIF = retail ÷ 1.4 × 0.4.</p>
 
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => exportXlsx([forecast], growth)}
+            <button onClick={() => exportXlsx([forecast])}
               className="flex items-center gap-1.5 rounded-lg border border-surface-300 bg-white px-3 py-1.5 text-xs font-medium text-surface-700 hover:bg-surface-100">
               <Download className="h-3.5 w-3.5" /> Export XLSX
             </button>

@@ -120,7 +120,7 @@ export default function ForecastPage() {
 
         {forecastData && (
           <button
-            onClick={() => exportXlsx(forecastData.forecasts, forecastData.growth_rate, fx, fxRates?.updated)}
+            onClick={() => exportXlsx(forecastData.forecasts, fx)}
             className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-600 transition-colors"
           >
             <Download className="w-4 h-4" /> Export XLSX
@@ -426,7 +426,7 @@ export default function ForecastPage() {
           {/* Bottom export button */}
           <div className="flex justify-end">
             <button
-              onClick={() => exportXlsx(forecastData.forecasts, forecastData.growth_rate, fx, fxRates?.updated)}
+              onClick={() => exportXlsx(forecastData.forecasts, fx)}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-600 transition-colors"
             >
               <Download className="w-4 h-4" /> Export XLSX
