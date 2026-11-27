@@ -65,7 +65,7 @@ async function forecastWorkbook(forecasts: MoleculeForecast[], growthRate: numbe
       [`RETAIL (${c})`]:         price(p.retail_price),
       [`CIF (${c})`]:            price(p.cif_price),
       "SHARE OF PACKS (%)":      parseFloat((p.pack_share * 100).toFixed(1)),
-      "MARKET TOTAL UNITS":      Math.round(f.total_market_units),
+      "MARKET TOTAL UNITS":      Math.round(f.total_market_units * p.pack_share),  // this SKU's units: Y1 = this × penetration
       ...yearCols("UNITS", p.units),
       ...yearCols(`REV (${c})`, p.revenue.map(v => v * fx.rate)),
     }));

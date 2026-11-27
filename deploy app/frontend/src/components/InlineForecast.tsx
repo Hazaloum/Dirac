@@ -97,7 +97,7 @@ export function InlineForecast({ molecule, onAttach }: {
                     <td className="px-2 py-1.5 text-right">{p.retail_price.toFixed(2)}</td>
                     <td className="px-2 py-1.5 text-right">{p.cif_price.toFixed(2)}</td>
                     <td className="px-2 py-1.5 text-right">{(p.pack_share * 100).toFixed(1)}%</td>
-                    <td className="px-2 py-1.5 text-right">{fmtUnits(forecast.total_market_units)}</td>
+                    <td className="px-2 py-1.5 text-right">{fmtUnits(forecast.total_market_units * p.pack_share)}</td>
                     <td className="px-2 py-1.5 text-right">{fmtUnits(p.y1_units)}</td>
                     <td className="px-2 py-1.5 text-right">{fmtUnits(p.y2_units)}</td>
                     <td className="px-2 py-1.5 text-right">{fmtUnits(p.y3_units)}</td>

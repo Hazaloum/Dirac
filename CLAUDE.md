@@ -220,10 +220,9 @@ Growth rate is user-selected via slider (5–30%, default 15%) on the `/forecast
 
 **Forecast (`/forecast`)**
 - Reads `ForecastSession` from localStorage on mount
-- Auto-triggers forecast on load; **forecast years** picker (1–10, default 3; `years` on `POST /api/analysis/forecast`) + growth rate slider (5–30%) + Generate Forecast button (both apply on Generate)
-- One summary card per year; expandable per-molecule rows (Y1…YN revenue, or Y1 / YN / total past 5 years) showing pack-level table: Manufacturer, Pack, Retail (AED), CIF (AED), Share, Y1…YN Units, Y1…YN Rev. The API returns `units` / `revenue` lists (one per year) on each pack and summary, alongside the `y1_units` … keys.
-- **Export XLSX** — two sheets: "Forecast" (pack detail with top product/manufacturer/market totals) and "Summary" (one row per molecule, with an NY total). All numeric columns use Excel number formats (`#,##0`, `#,##0.00`, `0.0"%"`).
-| GET | `/api/fx` | Live AED → USD / EUR rates (`fx.py`, open.er-api.com, cached 1 h; USD from the AED peg if the source is down) |
+- Auto-triggers forecast on load; **forecast years** picker (1–10, default 3; `years` on `POST /api/analysis/forecast`) + growth rate slider (5–30%) + **currency** (AED / USD / EUR, live rates from `GET /api/fx`, shown as "1 AED = x" with the rate date; the backend always computes in AED and the page converts) + Generate Forecast button (years and growth apply on Generate, currency at once)
+- One summary card per year; expandable per-molecule rows (Y1…YN revenue, or Y1 / YN / total past 5 years) showing pack-level table: Manufacturer, Pack, Retail, CIF, Share of packs, Market total units (this SKU's market units = M × share of packs, M = the molecule's whole-market units; Y1 units = market total units × penetration, and the rows add up to M), Y1…YN Units, Y1…YN Rev. The API returns `units` / `revenue` lists (one per year) on each pack and summary, alongside the `y1_units` … keys.
+- **Export XLSX** — two sheets: "Forecast" (pack detail with top product/manufacturer/market totals) and "Summary" (one row per molecule, with an NY total; in USD/EUR it adds the rate and its date). Money columns are in the chosen currency and named with it. All numeric columns use Excel number formats (`#,##0`, `#,##0.00`, `0.0"%"`), applied by column name (`src/lib/forecastExport.ts`). The Deal Tracker's inline forecast shares the table columns and the export (always AED).
 
 **Outreach (`/outreach`)**
 - Input: country name + model selector

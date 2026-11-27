@@ -394,7 +394,7 @@ export default function ForecastPage() {
                               <td className="px-3 py-2 text-surface-700 text-right">{fmtPrice(p.retail_price, fx)}</td>
                               <td className="px-3 py-2 text-surface-700 text-right">{fmtPrice(p.cif_price, fx)}</td>
                               <td className="px-3 py-2 text-surface-600 text-right">{(p.pack_share * 100).toFixed(1)}%</td>
-                              <td className="px-3 py-2 text-surface-600 text-right whitespace-nowrap">{fmtUnits(fc.total_market_units)}</td>
+                              <td className="px-3 py-2 text-surface-600 text-right whitespace-nowrap">{fmtUnits(fc.total_market_units * p.pack_share)}</td>
                               {p.units.map((u, j) => (
                                 <td key={`u${j}`} className="px-3 py-2 text-surface-700 text-right whitespace-nowrap">{fmtUnits(u)}</td>
                               ))}
