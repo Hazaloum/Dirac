@@ -4,27 +4,27 @@
   "name": "CBG-MEB medicines register",
   "source_url": "https://www.geneesmiddeleninformatiebank.nl/metadata.csv",
   "company_field": "HANDELSVERGUNNINGHOUDER (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 2,
-  "rows": 15924
+  "rows": 15970
  },
  "pl_urpl": {
   "country": "PL",
   "name": "URPL medicinal products register",
   "source_url": "https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/public-pl-report/get-xlsx",
   "company_field": "Podmiot odpowiedzialny (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 3,
-  "rows": 20276
+  "rows": 20378
  },
  "ro_anm": {
   "country": "RO",
   "name": "ANMDMR nomenclator",
   "source_url": "https://nomenclator.anm.ro/files/nomenclator.xlsx",
   "company_field": "Firma / tara detinatoare APP (holder)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 1,
-  "rows": 7684
+  "rows": 7735
  },
  "hu_ogyei": {
   "country": "HU",
@@ -40,27 +40,27 @@
   "name": "AEMPS CIMA Nomenclátor",
   "source_url": "https://listadomedicamentos.aemps.gob.es/prescripcion.zip",
   "company_field": "laboratorio_titular (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 3,
-  "rows": 22749
+  "rows": 22812
  },
  "cz_sukl": {
   "country": "CZ",
   "name": "SÚKL DLP medicines database",
-  "source_url": "https://opendata.sukl.cz/soubory/SOD20261027/DLP20261027.zip",
+  "source_url": "https://opendata.sukl.cz/soubory/SOD20261127/DLP20261127.zip",
   "company_field": "DRZ (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 2,
-  "rows": 11668
+  "rows": 11607
  },
  "sk_sukl": {
   "country": "SK",
   "name": "ŠÚKL list of medicines",
   "source_url": "https://www.sukl.sk/verejne/Zoznam_liekov/zoznam_liekov_aktualny.zip",
   "company_field": "Kód držiteľa (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 2,
-  "rows": 10625
+  "rows": 10608
  },
  "se_lv": {
   "country": "SE",
@@ -76,52 +76,52 @@
   "name": "Drugs@FDA (openFDA)",
   "source_url": "https://download.open.fda.gov/drug/drugsfda/drug-drugsfda-0001-of-0001.json.zip",
   "company_field": "sponsor_name (applicant)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 7,
-  "rows": 51928
+  "rows": 52067
  },
  "it_aifa": {
   "country": "IT",
   "name": "AIFA authorised medicines (confezioni)",
   "source_url": "https://drive.aifa.gov.it/farmaci/confezioni.csv",
   "company_field": "RAGIONE_SOCIALE (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 4,
-  "rows": 25539
+  "rows": 25463
  },
  "fr_ansm": {
   "country": "FR",
   "name": "ANSM base de données publique des médicaments",
   "source_url": "https://base-donnees-publique.medicaments.gouv.fr/download/file/CIS_bdpm.txt",
   "company_field": "Titulaire (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 2,
-  "rows": 14567
+  "rows": 14605
  },
  "ie_hpra": {
   "country": "IE",
   "name": "HPRA human medicines",
   "source_url": "https://assets.hpra.ie/products/xml/latestHumanlist.xml",
   "company_field": "PAHolder (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 2,
-  "rows": 9340
+  "rows": 9338
  },
  "bg_bda": {
   "country": "BG",
   "name": "BDA register of medicinal products (national)",
-  "source_url": "https://www.bda.bg/images/stories/documents/registers/Register_Lekarstva/IAL_Register_09_2026.xlsx",
+  "source_url": "https://www.bda.bg/images/stories/documents/registers/Register_Lekarstva/IAL_Register_10_2026.xlsx",
   "company_field": "Притежател на РУ (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 1,
-  "rows": 6955
+  "rows": 6948
  },
  "om_moh": {
   "country": "OM",
   "name": "MOH Oman pharmaceutical products list with prices",
   "source_url": "https://www.moh.gov.om/media/zkmlrorx/pharmaceutical-products-list-with-prices-07-07-2026.pdf",
   "company_field": "Mfr Name (manufacturer)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 1,
   "rows": 6839
  },
@@ -130,7 +130,7 @@
   "name": "FAMHP medicines database",
   "source_url": "https://medicinesdatabase.be/human-use",
   "company_field": "company (MAH)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 2,
   "rows": 14274
  },
@@ -148,7 +148,7 @@
   "name": "NHRA Bahrain registered medicine price list (uploaded file)",
   "source_url": "https://www.nhra.bh/Departments/PPR/",
   "company_field": "MAH NAME (holder)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 1,
   "rows": 5372
  },
@@ -157,7 +157,7 @@
   "name": "DoH Abu Dhabi drug list (uploaded snapshot)",
   "source_url": "https://www.doh.gov.ae/en/Shafafiya/dictionary",
   "company_field": "manufacturer_name (manufacturer)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 3,
   "rows": 19988
  },
@@ -166,7 +166,7 @@
   "name": "MHRA additional monitoring list (partial: black-triangle medicines only)",
   "source_url": "https://www.gov.uk/government/publications/list-of-medicines-under-additional-monitoring",
   "company_field": "MAH (holder)",
-  "snapshot_date": "2026-11-01",
+  "snapshot_date": "2026-12-01",
   "parts": 1,
   "rows": 498
  }
