@@ -153,8 +153,11 @@ def _get_competitor_info(
     # Leader CAGR (value and units)
     leader_value_cagr = None
     leader_units_cagr = None
+    leader_product    = None
     if top_manu:
         leader_df         = mol_df[mol_df["Manufacturer"] == top_manu]
+        # The leader's best-selling trade name in the end year
+        leader_product    = leader_df.groupby("Product")[f"{end_year} LC Value"].sum().idxmax()
         leader_value_cagr = _flexible_cagr(leader_df, "LC Value", num_molecules)
         leader_units_cagr = _flexible_cagr(leader_df, "Units",    num_molecules)
 
@@ -172,6 +175,7 @@ def _get_competitor_info(
         "num_competitors":       num_competitors,
         "market_leader":         top_manu,
         "market_leader_share":   round(leader_share_current, 1),
+        "market_leader_product": leader_product,
         "leader_share_change":   round(share_change, 1),
         "leader_value_cagr":     leader_value_cagr,
         "leader_units_cagr":     leader_units_cagr,

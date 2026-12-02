@@ -501,6 +501,8 @@ export interface MoleculeCard {
   unit_cagr_pct?: number;
   num_competitors?: number;
   market_leader?: string;
+  /** The market leader's best-selling IQVIA trade name (end year); missing on runs saved before it existed. */
+  leader_product?: string | null;
   leader_share_pct?: number;
   leader_share_change?: number;
   second_player?: string;
