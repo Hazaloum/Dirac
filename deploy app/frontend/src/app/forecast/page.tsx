@@ -41,10 +41,13 @@ export default function ForecastPage() {
     } catch { /* ignore */ }
   }, []);
 
-  // Auto-run forecast when session loads
+  // Run the forecast when the session loads and again whenever years or growth change
+  // (debounced so dragging the growth slider doesn't send a request per step)
   useEffect(() => {
-    if (session && session.molecules.length > 0) runForecast(session, growthRate, years);
-  }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!session || session.molecules.length === 0) return;
+    const t = setTimeout(() => runForecast(session, growthRate, years), 300);
+    return () => clearTimeout(t);
+  }, [session, years, growthRate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const runForecast = async (s: ForecastSession, gr: number, n: number) => {
     setLoading(true);
