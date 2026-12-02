@@ -458,6 +458,16 @@ def forecast_molecules(body: ForecastRequest):
     return {"forecasts": results, "errors": errors, "growth_rate": body.growth_rate, "years": body.years}
 
 
+class LeadersRequest(BaseModel):
+    molecules: list[str] = Field(..., max_length=2000)
+
+@app.post("/api/analysis/leaders")
+def molecule_leaders(body: LeadersRequest):
+    """IQVIA market leader + its best-selling trade name per molecule (for cards saved before leader_product existed)."""
+    from data_processing.iqvia import get_market_leaders
+    return {"leaders": get_market_leaders(_state["dfs"]["iqvia"], body.molecules)}
+
+
 @app.get("/api/fx")
 def fx_rates():
     """Live AED → USD / EUR rates for the forecast's currency picker."""

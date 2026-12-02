@@ -340,3 +340,33 @@ def get_iqvia_data(df: pd.DataFrame, molecule: str) -> Optional[dict]:
         **competitors,
         **atc_context,
     }
+
+
+def get_market_leaders(df: pd.DataFrame, molecules: List[str]) -> dict:
+    """
+    Just the market leader per molecule: {MOLECULE: {market_leader, leader_product,
+    leader_share_pct}} — the same figures as get_iqvia_data, without the rest. Used to
+    fill in the trade name on cards saved before it was part of the lookup.
+    Molecules not in IQVIA are left out.
+    """
+    wanted = {m.strip().upper() for m in molecules if m and m.strip()}
+    sub = df[df["Molecule Combination"].isin(wanted)]
+    if sub.empty:
+        return {}
+    _, end_year = _get_years(sub, "Units")
+    value_col = f"{end_year} LC Value"
+    out = {}
+    for mol, mol_df in sub.groupby("Molecule Combination"):
+        num_molecules = len(mol.split(" + "))
+        manu_values = mol_df.groupby("Manufacturer")[value_col].sum() / num_molecules
+        total = manu_values.sum()
+        if manu_values.empty:
+            continue
+        top_manu = manu_values.idxmax()
+        leader_df = mol_df[mol_df["Manufacturer"] == top_manu]
+        out[mol] = {
+            "market_leader":    top_manu,
+            "leader_product":   leader_df.groupby("Product")[value_col].sum().idxmax(),
+            "leader_share_pct": round(float(manu_values.max() / total * 100), 1) if total > 0 else 0.0,
+        }
+    return out

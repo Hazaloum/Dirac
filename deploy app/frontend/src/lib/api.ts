@@ -145,6 +145,13 @@ export const api = {
 
   getFx: () => req<FxRates>("/api/fx"),
 
+  getLeaders: (molecules: string[]) =>
+    req<{ leaders: Record<string, MarketLeader> }>("/api/analysis/leaders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ molecules }),
+    }),
+
   // Outreach
   getOutreachRuns: () => req<{ runs: OutreachRun[] }>("/api/outreach/runs"),
 
@@ -876,6 +883,13 @@ export interface MoleculeForecast {
     revenue: number[];
   };
   packs: ForecastPackData[];
+}
+
+/** POST /api/analysis/leaders — IQVIA's top-selling company per molecule and its best-selling trade name. */
+export interface MarketLeader {
+  market_leader: string;
+  leader_product: string;
+  leader_share_pct: number;
 }
 
 export type Currency = "AED" | "USD" | "EUR";

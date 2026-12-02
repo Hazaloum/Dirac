@@ -3,15 +3,16 @@
 import { useState, type ReactNode } from "react";
 import {
   CheckCircle2, ChevronDown, CircleHelp, FileText, FlaskConical, LayoutGrid,
-  Building2, Loader2, Map, Play, Star, XCircle,
+  Building2, Loader2, Map, Play, Star, Tag, XCircle,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { AnalysisResult, MoleculeCard } from "@/lib/api";
+import type { AnalysisResult, MarketLeader, MoleculeCard } from "@/lib/api";
 import { PortfolioTreemap } from "@/components/PortfolioTreemap";
 import { CatalogueLine } from "@/components/CatalogueReview";
 import { ManufacturerPieChart } from "@/components/IQVIACharts";
 import { useRegistryOnly } from "@/lib/registryOnly";
+import { useLeaderBackfill } from "@/lib/leaders";
 
 /**
  * Portfolio results view shared by My Portfolio and Catalogues: stats bar,
@@ -44,24 +45,32 @@ const fmtAed = (v?: number | null) => {
   return v.toFixed(0);
 };
 
-/** Upload catalogue ("In portfolio"): tags a catalogue molecule the company also holds in the official registries. */
-/** IQVIA's top-selling company for the molecule and its best-selling trade name. */
-function LeaderLine({ mol }: { mol: MoleculeCard }) {
-  if (!mol.in_iqvia || !mol.market_leader) return null;
+/** IQVIA's top-selling company for the molecule, with its best-selling trade name under it. */
+function LeaderLine({ mol, backfill }: { mol: MoleculeCard; backfill?: MarketLeader }) {
+  const company = mol.market_leader ?? backfill?.market_leader;
+  if (!mol.in_iqvia || !company) return null;
+  const product = mol.leader_product ?? backfill?.leader_product;
+  const share = mol.leader_share_pct ?? backfill?.leader_share_pct;
   return (
-    <p className="flex items-center gap-1.5 text-[11px] text-surface-600 truncate mb-1 pl-9"
-      title="Top-selling company in UAE IQVIA (end year) and its best-selling trade name">
-      <Building2 className="w-3 h-3 shrink-0 text-surface-400" aria-hidden="true" />
-      <span className="truncate">
-        {mol.leader_product && <span className="font-semibold text-surface-800">{mol.leader_product}</span>}
-        {mol.leader_product && " · "}
-        {mol.market_leader}
-        {mol.leader_share_pct != null && <span className="text-surface-400"> ({mol.leader_share_pct.toFixed(0)}%)</span>}
-      </span>
-    </p>
+    <div className="mb-1 pl-9 text-[11px] leading-snug" title="Top-selling company in UAE IQVIA (end year) and its best-selling trade name">
+      <p className="flex items-center gap-1.5 text-surface-600 truncate">
+        <Building2 className="w-3 h-3 shrink-0 text-surface-400" aria-hidden="true" />
+        <span className="truncate">
+          {company}
+          {share != null && <span className="text-surface-400"> ({share.toFixed(0)}%)</span>}
+        </span>
+      </p>
+      {product && (
+        <p className="flex items-center gap-1.5 truncate">
+          <Tag className="w-3 h-3 shrink-0 text-surface-400" aria-hidden="true" />
+          <span className="truncate font-semibold text-surface-800">{product}</span>
+        </p>
+      )}
+    </div>
   );
 }
 
+/** Upload catalogue ("In portfolio"): tags a catalogue molecule the company also holds in the official registries. */
 function RegistryTag({ status }: { status?: MoleculeCard["registry_status"] }) {
   if (status === "in_registry")
     return <span title="This company also holds it in the official registries" className="text-[10px] bg-surface-100 text-surface-600 border border-surface-300 px-1.5 py-0.5 rounded shrink-0">Also in registry</span>;
@@ -125,6 +134,7 @@ export function PortfolioView({
   const gridResult = inRegistryView ? registry.result : result;
   const gridCards  = inRegistryView ? (registry.result?.molecules ?? []) : cards;
   const top5Molecules  = topFiveMolecules(gridCards, reportDone && !inRegistryView);
+  const leaders = useLeaderBackfill(gridCards);
 
   return (
     <div className="space-y-6">
@@ -360,7 +370,7 @@ export function PortfolioView({
                               {mol.atc4_class && (
                                 <p className="text-[11px] text-surface-500 truncate mb-1 pl-9">{mol.atc4_class}</p>
                               )}
-                              <LeaderLine mol={mol} />
+                              <LeaderLine mol={mol} backfill={leaders[mol.molecule.toUpperCase()]} />
                               {mol.catalogue && <CatalogueLine info={mol.catalogue} />}
                               {mol.in_iqvia && (
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mt-2 pt-2 border-t border-surface-200/30">
@@ -469,7 +479,7 @@ export function PortfolioView({
                                 {!mol.in_iqvia && <span className="text-[10px] bg-surface-100 text-surface-500 border border-surface-300 px-1.5 py-0.5 rounded shrink-0">Not in IQVIA</span>}
                                 <RegistryTag status={mol.registry_status} />
                               </div>
-                              <LeaderLine mol={mol} />
+                              <LeaderLine mol={mol} backfill={leaders[mol.molecule.toUpperCase()]} />
                             </button>
                           </div>
                         );
