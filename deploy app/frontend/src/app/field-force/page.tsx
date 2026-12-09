@@ -25,7 +25,7 @@ function Panel({ title, action, children }: { title: string; action?: React.Reac
         <h2 className="text-sm font-semibold text-surface-900">{title}</h2>
         {action}
       </div>
-      <div className="p-5">{children}</div>
+      <div className="overflow-x-auto p-5">{children}</div>
     </section>
   );
 }

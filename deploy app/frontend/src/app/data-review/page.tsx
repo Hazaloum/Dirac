@@ -74,7 +74,7 @@ function PairRow({ pair, onDone }: { pair: CompanyPair; onDone: () => void }) {
     api.decideCompanyPair(pair.a, pair.b, verdict).then(onDone).catch((e: Error) => { alert(e.message); setBusy(false); });
   };
   const side = (name: string, c: string | null, products: number, ex: string | null) => (
-    <div className="min-w-0 flex-1">
+    <div className="min-w-0 flex-1 basis-[220px]">
       <p className="truncate text-sm font-medium text-surface-900">{name}</p>
       <p className="text-xs text-surface-500">{countries(c)} · {n(products)} products</p>
       {ex && <p className="truncate text-xs capitalize text-surface-500">{ex.split("+").join(" + ")}</p>}
@@ -114,7 +114,7 @@ function GroupRow({ cluster, onDone }: { cluster: GroupCluster; onDone: () => vo
           <p className="text-xs text-surface-500">AI suggests {proposal.length} groups: {proposal.map((g) => `${g.name} (${g.member_ids.length})`).join(", ")}</p>
         )}
       </div>
-      <ul className="mb-3 grid gap-1 sm:grid-cols-2">
+      <ul className="mb-3 grid grid-cols-1 gap-1 sm:grid-cols-2">
         {cluster.members.map((m) => {
           const g = groupOf(m.id);
           return (

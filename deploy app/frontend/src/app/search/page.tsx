@@ -333,8 +333,8 @@ export default function SearchPage() {
           </div>
 
           <form onSubmit={submitSearch} className={`relative ${result ? "mt-6 max-w-3xl" : "mx-auto mt-10 max-w-3xl"}`}>
-            <div className={`flex items-center gap-3 rounded-2xl border bg-white p-2 shadow-[0_15px_50px_rgba(20,33,29,.10)] transition-all focus-within:border-pharma-400 focus-within:shadow-[0_18px_60px_rgba(12,92,76,.14)] ${showSuggestions ? "border-pharma-300" : "border-surface-200"}`}>
-              <div role="radiogroup" aria-label="Search by" className="ml-1 flex shrink-0 rounded-xl bg-surface-100 p-1">
+            <div className={`flex flex-wrap items-center gap-2 rounded-2xl border bg-white p-2 sm:flex-nowrap sm:gap-3 shadow-[0_15px_50px_rgba(20,33,29,.10)] transition-all focus-within:border-pharma-400 focus-within:shadow-[0_18px_60px_rgba(12,92,76,.14)] ${showSuggestions ? "border-pharma-300" : "border-surface-200"}`}>
+              <div role="radiogroup" aria-label="Search by" className="flex w-full shrink-0 rounded-xl bg-surface-100 p-1 sm:ml-1 sm:w-auto">
                 {(["molecule", "product"] as const).map((m) => (
                   <button
                     key={m}
@@ -342,7 +342,7 @@ export default function SearchPage() {
                     role="radio"
                     aria-checked={mode === m}
                     onClick={() => switchMode(m)}
-                    className={`rounded-lg px-2.5 py-2 text-xs font-semibold capitalize transition-colors sm:px-3 ${
+                    className={`flex-1 rounded-lg px-2.5 py-2 text-xs font-semibold capitalize transition-colors sm:flex-none sm:px-3 ${
                       mode === m ? "bg-white text-pharma-900 shadow-sm" : "text-surface-500 hover:text-surface-800"
                     }`}
                   >
@@ -362,7 +362,7 @@ export default function SearchPage() {
                 placeholder={mode === "product"
                   ? "Search a product, e.g. GLUCOPHAGE"
                   : listLoading ? "Loading IQVIA molecules..." : "Search a molecule, e.g. METFORMIN"}
-                className="min-w-0 flex-1 bg-transparent px-1 py-4 text-base text-surface-900 outline-none placeholder:text-surface-400 sm:text-lg"
+                className="min-w-0 flex-1 bg-transparent px-2 py-3 text-base sm:px-1 sm:py-4 text-surface-900 outline-none placeholder:text-surface-400 sm:text-lg"
               />
               {query && (
                 <button type="button" onClick={clearSearch} className="rounded-lg p-2 text-surface-400 transition-colors hover:bg-surface-100 hover:text-surface-700" aria-label="Clear search">
@@ -421,14 +421,14 @@ export default function SearchPage() {
           {!result && (
             <div className="mx-auto mt-9 max-w-3xl">
               <p className="matthew-eyebrow mb-3 text-center">Or start a workflow</p>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
                 {shortcuts.map(({ href, icon: Icon, title, blurb }) => (
                   <Link
                     key={href}
                     href={href}
-                    className="group flex aspect-square flex-col justify-between rounded-2xl border border-surface-200 bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-pharma-300 hover:shadow-[0_14px_34px_rgba(20,33,29,.10)]"
+                    className="group flex items-center gap-3 rounded-2xl border border-surface-200 bg-white p-3 text-left sm:aspect-square sm:flex-col sm:items-stretch sm:justify-between sm:gap-0 sm:p-4 transition-all hover:-translate-y-0.5 hover:border-pharma-300 hover:shadow-[0_14px_34px_rgba(20,33,29,.10)]"
                   >
-                    <span className="grid h-9 w-9 place-items-center rounded-xl bg-pharma-50 text-pharma-900 transition-colors group-hover:bg-pharma-900 group-hover:text-white">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pharma-50 text-pharma-900 transition-colors group-hover:bg-pharma-900 group-hover:text-white">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span>

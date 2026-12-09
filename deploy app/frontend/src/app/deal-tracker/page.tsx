@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useIsPhone } from "@/lib/useIsPhone";
 import { ChevronDown, Download, Handshake, Loader2, Paperclip, Plus, Trash2, X } from "lucide-react";
 import {
   api, type Deal, type DealBoard, type DealDetail, type DealField, type DealMah, type DealPortfolioResult, type DealStage, type DealStatus,
@@ -417,6 +418,8 @@ export default function DealTrackerPage() {
   const [detail, setDetail] = useState<DealDetail | null>(null);
   const [dropOn, setDropOn] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const phone = useIsPhone();
+  const [phoneStage, setPhoneStage] = useState<string>("");
 
   useEffect(() => {
     api.getDeals().then(setBoard).catch((e) => setError(errorText(e)));
@@ -464,21 +467,22 @@ export default function DealTrackerPage() {
   const shown = (board?.deals ?? [])
     .filter((d) => filter === "all" || d.status === filter)
     .sort((a, b) => a.molecule.localeCompare(b.molecule));
+  const activeStage = phoneStage || stages[0]?.key || "";
 
   return (
     <main className="px-5 py-10">
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Handshake className="h-7 w-7 text-pharma-700" />
         <h1 className="text-3xl font-semibold text-surface-900">Deal Tracker</h1>
-        <span className="text-xs text-surface-400">One card per molecule · drag a card to move it</span>
+        <span className="text-xs text-surface-400">One card per molecule · {phone ? "open a card to move it" : "drag a card to move it"}</span>
         <button onClick={() => setAdding((a) => !a)}
           className="flex items-center gap-1.5 rounded-lg border border-pharma-700 px-3 py-1.5 text-xs font-medium text-pharma-800 hover:bg-pharma-50">
           <Plus className="h-3.5 w-3.5" /> New deal
         </button>
-        <div className="ml-auto flex gap-1 rounded-full bg-surface-100 p-1">
+        <div className="ml-auto flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface-100 p-1">
           {(["all", "active", "on_hold", "dropped"] as Filter[]).map((f) => (
             <button key={f} onClick={() => setFilter(f)}
-              className={`rounded-full px-3 py-1 text-xs font-medium ${filter === f ? "bg-pharma-700 text-white" : "text-surface-600 hover:text-surface-900"}`}>
+              className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${filter === f ? "bg-pharma-700 text-white" : "text-surface-600 hover:text-surface-900"}`}>
               {f === "all" ? "All" : STATUS_LABEL[f]} ({counts[f]})
             </button>
           ))}
@@ -503,17 +507,36 @@ export default function DealTrackerPage() {
         </div>
       )}
 
-      {board && (
-        <div className="overflow-x-auto pb-3">
-          <div className="grid auto-cols-[240px] grid-flow-col gap-2.5">
+      {board && phone && (
+        // Phone: one stage at a time, picked from a strip of stage chips.
+        <div className="-mx-3.5 mb-3 overflow-x-auto px-3.5 pb-1" role="tablist" aria-label="Stages">
+          <div className="flex w-max gap-1.5">
             {stages.map((stage) => {
+              const n = shown.filter((d) => d.stage === stage.key).length;
+              const on = stage.key === activeStage;
+              return (
+                <button key={stage.key} role="tab" aria-selected={on} onClick={() => setPhoneStage(stage.key)}
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-sm font-medium ${on ? "border-pharma-700 bg-pharma-700 text-white" : "border-surface-300 bg-white text-surface-700"}`}>
+                  {stage.name}
+                  <span className={`rounded-full px-1.5 text-xs tabular-nums ${on ? "bg-white/20" : "bg-surface-100 text-surface-500"}`}>{n}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {board && (
+        <div className={phone ? "" : "overflow-x-auto pb-3"}>
+          <div className={phone ? "grid gap-2.5" : "grid auto-cols-[240px] grid-flow-col gap-2.5"}>
+            {stages.filter((stage) => !phone || stage.key === activeStage).map((stage) => {
               const cards = shown.filter((d) => d.stage === stage.key);
               return (
                 <section key={stage.key} aria-label={stage.name}
                   onDragOver={(e) => { e.preventDefault(); setDropOn(stage.key); }}
                   onDragLeave={() => setDropOn((s) => (s === stage.key ? null : s))}
                   onDrop={(e) => { e.preventDefault(); setDropOn(null); drop(Number(e.dataTransfer.getData("text/plain")), stage.key); }}
-                  className={`flex min-h-[320px] flex-col gap-2 rounded-xl border border-surface-300 bg-surface-100 p-2.5 ${dropOn === stage.key ? "outline-dashed outline-2 -outline-offset-2 outline-pharma-500" : ""}`}>
+                  className={`flex ${phone ? "min-h-[160px]" : "min-h-[320px]"} flex-col gap-2 rounded-xl border border-surface-300 bg-surface-100 p-2.5 ${dropOn === stage.key ? "outline-dashed outline-2 -outline-offset-2 outline-pharma-500" : ""}`}>
                   <div className="grid gap-0.5 border-b border-surface-300 px-1 pb-2">
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-pharma-700">{stage.phase}</span>
                     <span className="flex justify-between text-sm font-semibold text-surface-900">

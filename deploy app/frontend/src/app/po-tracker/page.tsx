@@ -67,7 +67,7 @@ function Timeline({ line, domain }: { line: SupplierOrderLine; domain: [number, 
   const dot = "absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white";
 
   return (
-    <div className="grid grid-cols-[150px_1fr] items-start gap-4 py-3">
+    <div className="grid grid-cols-1 items-start gap-3 py-3 sm:grid-cols-[150px_1fr] sm:gap-4">
       <div className="pt-0.5">
         <p className="text-sm font-medium text-surface-900">{line.item_description}</p>
         <p className="text-xs text-surface-500">

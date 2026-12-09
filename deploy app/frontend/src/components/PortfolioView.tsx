@@ -149,7 +149,7 @@ export function PortfolioView({
       )}
 
       {/* Stats bar */}
-      <div className="flex items-center gap-6 p-4 bg-white shadow-sm border border-surface-200 rounded-xl">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 p-4 bg-white shadow-sm border border-surface-200 rounded-xl">
         <div>
           <p className="text-xs text-surface-500">Molecules</p>
           <p className="text-xl font-bold text-surface-900">{gridResult?.stats.total ?? "…"}</p>

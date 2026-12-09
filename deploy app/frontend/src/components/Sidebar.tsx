@@ -2,58 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BookOpenText,
-  BriefcaseBusiness,
-  CalendarDays,
-  ChartNoAxesCombined,
-  Handshake,
-  Layers3,
-  Radar,
-  Boxes,
-  Search,
-  Users,
-  Ship,
-  Database,
-  ClipboardCheck,
-  Stethoscope,
-} from "lucide-react";
-
-const groups = [
-  {
-    name: "Deals",
-    pages: [
-      { name: "Just Search", href: "/search", icon: Search },
-      { name: "Catalogues", href: "/analysis", icon: BookOpenText },
-      { name: "Deal Tracker", href: "/deal-tracker", icon: Handshake },
-      { name: "Forecast", href: "/forecast", icon: ChartNoAxesCombined },
-      { name: "Market Discovery", href: "/market-discovery", icon: Layers3 },
-      { name: "My Portfolio", href: "/portfolio", icon: BriefcaseBusiness },
-      { name: "Outreach", href: "/outreach", icon: Radar },
-      { name: "Events", href: "/events", icon: CalendarDays },
-    ],
-  },
-  {
-    name: "Operations",
-    pages: [
-      { name: "Inventory", href: "/inventory", icon: Boxes },
-      { name: "PO Tracker", href: "/po-tracker", icon: Ship },
-      { name: "Field Force", href: "/field-force", icon: Users },
-    ],
-  },
-  {
-    name: "Data",
-    pages: [
-      { name: "Registries", href: "/registries", icon: Database },
-      { name: "Doctors", href: "/doctors", icon: Stethoscope },
-      { name: "Review", href: "/data-review", icon: ClipboardCheck },
-    ],
-  },
-];
+import { NAV_GROUPS as groups, currentGroup } from "@/lib/nav";
 
 export function Sidebar() {
   const pathname = usePathname();
-  const group = groups.find((g) => g.pages.some((p) => pathname.startsWith(p.href))) ?? groups[0];
+  const group = currentGroup(pathname);
 
   return (
     <header className="matthew-header">

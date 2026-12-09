@@ -104,8 +104,8 @@ export default function ForecastPage() {
     <div className="min-h-screen p-8 lg:p-10 space-y-6">
 
       {/* ── Header ── */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <button onClick={() => router.push("/analysis")}
             className="flex items-center gap-2 px-3 py-2 rounded-xl border border-surface-300 text-sm text-surface-600 hover:text-surface-900 hover:bg-surface-100 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Analysis
