@@ -9,6 +9,7 @@ and to stream Pass 2 via a generator rather than stdout.
 from __future__ import annotations
 
 import io
+import logging
 import os
 import re
 import sys
@@ -18,6 +19,8 @@ from typing import Generator
 from dotenv import load_dotenv
 
 load_dotenv(override=True)
+
+logger = logging.getLogger(__name__)
 
 BACKEND_DIR = Path(__file__).parent
 sys.path.insert(0, str(BACKEND_DIR))
@@ -103,6 +106,18 @@ def lookup_molecule(molecule: str, dfs: dict) -> dict:
 
     result["upp_manufacturers"]   = upp.get("num_manufacturers",   0) if upp   else 0
     result["mohap_manufacturers"] = mohap.get("num_manufacturers", 0) if mohap else 0
+    result["uae_counts_source"]   = "text"
+    # Prefer the registry's exact-molecule, company-group counts (registry_counts.py);
+    # the text match above stays as the fallback for names the registry can't resolve.
+    try:
+        from registry_counts import counts as registry_counts
+        reg = registry_counts(molecule)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("registry counts unavailable for %s: %s", molecule, e)
+        reg = None
+    if reg is not None:
+        result["mohap_manufacturers"], result["upp_manufacturers"] = reg
+        result["uae_counts_source"] = "registry"
     return result
 
 

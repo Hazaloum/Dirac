@@ -82,6 +82,11 @@ def ensure_loaded() -> None:
         _state["products"] = _product_index(dfs["iqvia"])
         _state["dfs"] = dfs
         print(f"  Ready — {len(_state['molecules'])} molecules loaded.")
+        try:
+            from registry_counts import start_background_refresh
+            start_background_refresh(_state["molecules"])  # MOHAP / UPP card counts
+        except Exception as e:  # noqa: BLE001
+            print(f"  Registry counts not started: {e}")
 
 
 @asynccontextmanager
