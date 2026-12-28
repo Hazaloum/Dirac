@@ -486,7 +486,7 @@ export default function AnalysisPage() {
   return (
     <div className="min-h-screen p-8 lg:p-10">
       {/* Page header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
         <div>
           <p className="matthew-eyebrow mb-3">Manufacturer intelligence</p>
           <h1 className="text-2xl font-bold text-surface-900 flex items-center gap-3">
@@ -497,9 +497,9 @@ export default function AnalysisPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => setShowHistory((v) => !v)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-sm transition-colors ${
+            className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 rounded-xl border text-sm transition-colors ${
               showHistory
                 ? "border-pharma-300 bg-pharma-50 text-pharma-900"
                 : "border-surface-300 text-surface-600 hover:text-surface-900 hover:bg-surface-100"
@@ -512,7 +512,7 @@ export default function AnalysisPage() {
           </button>
           {phase !== "input" && (
             <button onClick={reset}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-surface-300 text-sm text-surface-600 hover:text-surface-900 hover:bg-surface-100 transition-colors">
+              className="flex items-center gap-2 whitespace-nowrap px-4 py-2 rounded-xl border border-surface-300 text-sm text-surface-600 hover:text-surface-900 hover:bg-surface-100 transition-colors">
               <X className="w-4 h-4" /> Analyse catalogue
             </button>
           )}

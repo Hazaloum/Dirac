@@ -2,17 +2,30 @@
 
 import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
+import { MobileNav } from "./MobileNav";
+import { InstallBar, InstallProvider } from "./InstallApp";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isLogin = pathname === "/login";
 
-  if (isLogin) return <main>{children}</main>;
+  if (isLogin)
+    return (
+      <InstallProvider>
+        <main>{children}</main>
+        <div className="m-bottom m-bottom--login">
+          <InstallBar />
+        </div>
+      </InstallProvider>
+    );
 
   return (
-    <div className="matthew-app">
-      <Sidebar />
-      <main className="matthew-main">{children}</main>
-    </div>
+    <InstallProvider>
+      <div className="matthew-app">
+        <Sidebar />
+        <MobileNav />
+        <main className="matthew-main">{children}</main>
+      </div>
+    </InstallProvider>
   );
 }
