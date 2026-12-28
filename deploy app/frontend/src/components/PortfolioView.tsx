@@ -386,6 +386,14 @@ export function PortfolioView({
                                       </span>
                                     </div>
                                   )}
+                                  {(mol.mohap_manufacturers != null || mol.upp_manufacturers != null) && (
+                                    <div className="flex items-center gap-1" title="Companies with UAE registrations (MOHAP holders / UPP active)">
+                                      <span className="text-surface-500">MOHAP/UPP:</span>
+                                      <span className="font-semibold text-surface-700">
+                                        {mol.mohap_manufacturers ?? 0}/{mol.upp_manufacturers ?? 0}
+                                      </span>
+                                    </div>
+                                  )}
                                   {mol.private_pct != null && mol.lpo_pct != null && (
                                     <div className="flex items-center gap-1">
                                       <span className="text-surface-500">Private/LPO:</span>
