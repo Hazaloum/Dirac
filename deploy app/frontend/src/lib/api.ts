@@ -226,6 +226,9 @@ export const api = {
       body: JSON.stringify(body),
     }),
   searchRegistryCompanies: (q: string) => req<RegistryCompany[]>(`/api/registry/companies?q=${encodeURIComponent(q)}`),
+  getMoleculeProducts: (molecule: string, top = 3) =>
+    req<MoleculeProducts>(`/api/analysis/molecule-products/${encodeURIComponent(molecule)}?top=${top}`),
+
   getMoleculeHolders: (molecule: string) =>
     req<MoleculeHolders>(`/api/registry/molecule-companies?molecule=${encodeURIComponent(molecule)}`),
 
@@ -1354,4 +1357,49 @@ export interface RegistryChange {
   combo_key?: string | null;
   strength_raw?: string | null;
   status?: string | null;
+}
+
+// Molecule drawer → "Originator & top sellers" (agent_runner.molecule_products)
+export interface MoleculeProductPack {
+  pack: string;
+  strength: string;           // blank for combinations (the pack text carries it)
+  form: string;
+  retail_price: number | null;
+  cif_price: number | null;   // retail ÷ 1.4 × 0.4, as in the forecast
+  launch: string | null;      // MM/YYYY
+  value: number;              // end-year AED
+  units: number;
+  private_pct: number | null;
+  value_cagr: number | null;  // over the full IQVIA window only
+  markets: string[];
+}
+
+export interface MohapEntry {
+  name: string; strength: string; form: string; pack: string;
+  price: number | null; agent: string; company: string;
+}
+
+export interface MoleculeProduct {
+  product: string;
+  value: number;
+  share_of_company_pct: number | null;
+  packs: MoleculeProductPack[];
+  mohap: { agents: string[]; packs: MohapEntry[] };
+}
+
+export interface MoleculeProductCompany {
+  manufacturer: string;
+  corporation: string | null;
+  originator: boolean;
+  rank: number;               // by end-year value
+  value: number;
+  share_pct: number | null;
+  products: MoleculeProduct[];
+}
+
+export interface MoleculeProducts {
+  found: boolean;
+  end_year?: number;
+  originator?: string | null;
+  companies: MoleculeProductCompany[];
 }

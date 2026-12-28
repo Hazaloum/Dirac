@@ -655,6 +655,155 @@ def _molecule_profile(df, years: list, num_molecules: int) -> dict:
             "market": market, "competition": _competition(df, years, num_molecules, originator, corp_col)}
 
 
+def molecule_products(df_iqvia, df_mohap, molecule: str, top: int = 3) -> dict:
+    """Molecule drawer → "Originator & top sellers": the originator's products and those of the
+    top `top` manufacturers by end-year value, pack by pack (strength, form, pack, retail price,
+    CIF, launch, end-year value / units, private share, value CAGR), each product with its MOHAP
+    entries (public price, agent) matched on trade name. Values / units ÷ num_molecules."""
+    df = df_iqvia[df_iqvia["Molecule Combination"].str.upper() == molecule.upper()].copy()
+    if df.empty:
+        return {"found": False, "companies": []}
+    num_molecules = len(molecule.split(" + ")) if " + " in molecule else 1
+    all_years = sorted(int(c.split()[0]) for c in df.columns if c.endswith("LC Value"))
+    years = all_years[:-1]
+    start, end = years[0], years[-1]
+    corp_col = "MIDAS Corporation" if "MIDAS Corporation" in df.columns else "Corporation"
+    private_mask = df["Market"].str.contains("PRIVATE", na=False)
+    df["_private"] = private_mask
+
+    def corp_of(rows):
+        c = rows[corp_col].mode() if corp_col in rows.columns else []
+        return str(c.iloc[0]).rstrip("*").strip().title() if len(c) else None
+
+    # Originator = corporation of the earliest launch (same rule as the search-page header).
+    originator = None
+    if "Launch Date" in df.columns:
+        dated = [(d, rows) for _, rows in df.groupby("Product")
+                 for d in [min([x for x in (_launch_ym(v) for v in rows["Launch Date"]) if x] or [None],
+                               key=lambda t: t or (9999, 99))] if d]
+        if dated:
+            originator = corp_of(min(dated, key=lambda t: t[0])[1])
+
+    end_col = f"{end} LC Value"
+    by_mfr = df.groupby("Manufacturer")[end_col].sum().sort_values(ascending=False)
+    total_value = float(by_mfr.sum())
+    ranked = list(by_mfr.index)
+    chosen = [m for m in ranked[:top] if by_mfr[m] > 0]
+    orig_mfrs = [m for m in ranked if originator and corp_of(df[df["Manufacturer"] == m]) == originator]
+    for m in orig_mfrs:
+        if m not in chosen:
+            chosen.append(m)
+
+    # MOHAP is searched by trade name across the whole list, not by ingredient, so lumped IQVIA
+    # names ("IRON FERRIC" → Ferinject) still find their entries.
+    mohap_rows = df_mohap if df_mohap is not None and "Trade Name" in df_mohap.columns else None
+
+    def norm(s) -> str:
+        return re.sub(r"[^A-Z0-9]", "", str(s).upper())
+
+    def mohap_for(product: str, manufacturer: str) -> dict:
+        if mohap_rows is None or mohap_rows.empty or "Trade Name" not in mohap_rows.columns:
+            return {"agents": [], "packs": []}
+        # Same product only: the trade name, then a strength or nothing ("EXFORGE 5MG/160MG" yes,
+        # "EXFORGE HCT …" no). Symbols such as ™ / ® are ignored.
+        base = re.sub(r"\s+", " ", re.sub(r"[^A-Z0-9 ./]", " ", str(product).upper())).strip()
+
+        def same(trade) -> bool:
+            t = re.sub(r"\s+", " ", re.sub(r"[^A-Z0-9 ./]", " ", str(trade).upper())).strip()
+            if not base or not t.startswith(base):
+                return False
+            rest = t[len(base):]
+            return rest == "" or (rest.startswith(" ") and (rest.strip() == "" or rest.strip()[0].isdigit()))
+
+        hits = mohap_rows[mohap_rows["Trade Name"].map(same)]
+        # A product named after the molecule ("ESTRADIOL") is a generic name many companies use:
+        # keep only this company's entries.
+        if base and norm(base) in norm(molecule) and "Company" in hits.columns:
+            word = norm(str(manufacturer).split()[0]) if str(manufacturer).split() else ""
+            hits = hits[hits["Company"].map(lambda c: bool(word) and word in norm(c))]
+        packs, seen = [], set()
+        for _, r in hits.iterrows():
+            def txt(col):
+                v = r.get(col)
+                v = "" if v is None else re.sub(r"\s+", " ", str(v)).strip()
+                return "" if v.upper() in ("NAN", "NONE") else v
+            try:
+                price = float(r.get("Public Price (AED)"))
+                price = None if price != price or price <= 0 else round(price, 2)  # 0 = no price (OTC)
+            except (TypeError, ValueError):
+                price = None
+            p = {"name": txt("Trade Name"), "strength": txt("Strength"), "form": txt("Form"),
+                 "pack": txt("Pack Size"), "price": price, "agent": txt("Agent"), "company": txt("Company")}
+            k = (p["name"], p["strength"], p["form"], p["pack"])
+            if k not in seen:
+                seen.add(k)
+                packs.append(p)
+        packs.sort(key=lambda p: (p["strength"], p["form"], p["pack"]))
+        return {"agents": sorted({p["agent"] for p in packs if p["agent"]}), "packs": packs}
+
+    def num(v):
+        try:
+            f = float(v)
+            return None if f != f else f
+        except (TypeError, ValueError):
+            return None
+
+    companies = []
+    for mfr in chosen:
+        g = df[df["Manufacturer"] == mfr]
+        value = float(g[end_col].sum()) / num_molecules
+        products = []
+        for product, pg in g.groupby("Product"):
+            packs = []
+            # One row per pack. A combination pack is repeated once per ingredient (each row with
+            # that ingredient's strength and the full sales), so its strengths are joined and its
+            # sums divided by num_molecules.
+            group_cols = [c for c in ("Pack", "NFC3") if c in pg.columns]
+            for keys, kg in pg.groupby(group_cols, dropna=False):
+                keys = keys if isinstance(keys, tuple) else (keys,)
+                k = dict(zip(group_cols, keys))
+                series = {y: float(kg[f"{y} LC Value"].sum()) / num_molecules for y in years}
+                v_end = series[end]
+                priv = float(kg.loc[kg["_private"], end_col].sum()) / num_molecules
+                cagr, since = _series_cagr(series)
+                retail = num(kg["Retail Price"].max()) if "Retail Price" in kg.columns else None
+                dates = [d for d in (_launch_ym(x) for x in kg["Launch Date"]) if d] if "Launch Date" in kg.columns else []
+                launch = min(dates) if dates else None
+                packs.append({
+                    "pack": str(k.get("Pack", "") or "").strip(),
+                    "strength": " / ".join(dict.fromkeys(
+                        _clean_strength(x) for x in kg["Strength"].dropna() if str(x).strip()))
+                        if "Strength" in kg.columns and num_molecules == 1 else "",
+                    "form": _clean_nfc3(k.get("NFC3", "")) if k.get("NFC3") is not None else "",
+                    "retail_price": round(retail, 2) if retail else None,
+                    "cif_price": round(retail / 1.4 * 0.4, 2) if retail else None,
+                    "launch": f"{launch[1]:02d}/{launch[0]}" if launch else None,
+                    "value": round(v_end, 0),
+                    "units": round(float(kg[f"{end} Units"].sum()) / num_molecules, 0),
+                    "private_pct": round(priv / v_end * 100, 0) if v_end > 0 else None,
+                    "value_cagr": cagr if since == start else None,
+                    "markets": sorted({str(x).title() for x in kg["Market"].dropna()}),
+                })
+            packs.sort(key=lambda p: -p["value"])
+            pv = sum(p["value"] for p in packs)
+            products.append({"product": str(product).title(), "value": pv,
+                             "share_of_company_pct": round(pv / value * 100, 1) if value > 0 else None,
+                             "packs": packs, "mohap": mohap_for(str(product), str(mfr))})
+        products.sort(key=lambda p: -p["value"])
+        corp = corp_of(g)
+        companies.append({
+            "manufacturer": _untruncate(str(mfr)).title(),
+            "corporation": corp,
+            "originator": bool(originator) and corp == originator,
+            "rank": ranked.index(mfr) + 1,
+            "value": round(value, 0),
+            "share_pct": round(float(by_mfr[mfr]) / total_value * 100, 1) if total_value > 0 else None,
+            "products": products,
+        })
+    companies.sort(key=lambda c: (not c["originator"], c["rank"]))
+    return {"found": True, "end_year": end, "originator": originator, "companies": companies}
+
+
 def _competition(df, years: list, num_molecules: int, originator: str | None, corp_col: str) -> dict:
     """Competition panel: one row per manufacturer (share of end-year value, CAGR, private share, main
     product, first launch, originator or generic), HHI, top-3 / generic shares and exits (sold in the

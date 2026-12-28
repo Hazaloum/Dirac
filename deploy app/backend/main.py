@@ -471,6 +471,17 @@ def fx_rates():
 
 
 # ─── Yearly slice cube (molecule dashboard) ───────────────────────────────────
+@app.get("/api/analysis/molecule-products/{molecule}")
+def molecule_products_endpoint(molecule: str, top: int = 3):
+    """Molecule drawer: originator + top sellers, product by product (pack, strength, price…)."""
+    from agent_runner import molecule_products
+    try:
+        return molecule_products(_state["dfs"]["iqvia"], _state["dfs"].get("mohap"), molecule.upper(),
+                                 top=max(1, min(top, 10)))
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(500, str(e))
+
+
 @app.get("/api/analysis/trend/{molecule}")
 def get_trend(molecule: str, nfc3: str | None = None, strength: str | None = None):
     from agent_runner import get_molecule_slices

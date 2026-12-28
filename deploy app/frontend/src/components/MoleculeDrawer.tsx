@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import {
   X, TrendingUp, TrendingDown, Users, Building2,
   FlaskConical, Star, Activity, BarChart2, Layers,
-  ShieldCheck, ShieldAlert, Minus,
+  ShieldCheck, ShieldAlert, Minus, Package,
 } from "lucide-react";
 import { ManufacturerPieChart } from "@/components/IQVIACharts";
 import { api, type MoleculeCard } from "@/lib/api";
 import { RegistryHolders } from "@/components/RegistryHolders";
+import { LeaderProducts } from "@/components/LeaderProducts";
 import { UaeRegistrationRow } from "@/components/UaeRegistrations";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -293,6 +294,13 @@ export function MoleculeDrawer({ molecule: m, isTop5, onClose }: Props) {
               {m.atc1_class && <MetricRow label="ATC1 (Therapeutic Area)" value={m.atc1_class} />}
               {m.atc3_class && <MetricRow label="ATC3 (Pharmacological)" value={m.atc3_class} />}
               {m.atc4_class && <MetricRow label="ATC4 (Chemical Subgroup)" value={m.atc4_class} />}
+            </Section>
+          )}
+
+          {/* ── Originator & top sellers: their products, pack by pack ── */}
+          {m.in_iqvia && (
+            <Section title="Originator & top sellers" icon={<Package className="w-4 h-4" />}>
+              <LeaderProducts molecule={m.molecule} />
             </Section>
           )}
 
